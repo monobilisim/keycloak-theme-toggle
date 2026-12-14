@@ -1,0 +1,8 @@
+{
+  "themes": [
+    {
+      "name": "theme-toggle",
+      "types": ["common", "login", "account", "admin"]
+    }
+  ]
+}

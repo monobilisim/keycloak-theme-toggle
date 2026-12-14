@@ -1,0 +1,28 @@
+name: Bug report
+description: Report a problem with keycloak-theme-toggle
+labels: [bug]
+body:
+  - type: input
+    id: keycloak-version
+    attributes:
+      label: Keycloak version
+      placeholder: "26.8.2"
+    validations:
+      required: true
+  - type: dropdown
+    id: theme-type
+    attributes:
+      label: Theme type
+      options:
+        - Login (keycloak.v2)
+        - Account (keycloak.v3)
+        - Admin (keycloak.v2)
+        - All
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce and expected behavior
+    validations:
+      required: true

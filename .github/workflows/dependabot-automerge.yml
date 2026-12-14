@@ -1,0 +1,28 @@
+name: Dependabot Auto-Merge
+
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  merge:
+    if: github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Merge eligible Dependabot PR
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          REPO: ${{ github.repository }}
+        run: |
+          pr=$(gh api "repos/${REPO}/commits/${HEAD_SHA}/pulls" --jq '.[] | select(.state=="open" and .user.login=="dependabot[bot]" and (.head.ref | startswith("dependabot/"))) | .number' | head -n 1)
+          [ -n "$pr" ] || exit 0
+          title=$(gh pr view "$pr" -R "$REPO" --json title --jq .title)
+          case "$title" in
+            *minor-patch*|*patch*) gh pr merge "$pr" -R "$REPO" --squash --delete-branch ;;
+          esac
