@@ -49,7 +49,7 @@ fs.mkdirSync(distDir, { recursive: true });
 const coreSource = fs.readFileSync(path.join(ROOT, "src/core.mjs"), "utf8");
 const cssSource = fs.readFileSync(path.join(ROOT, "src/theme-toggle.css"), "utf8");
 
-const banner = `/* keycloak-theme-toggle v${version} | MIT | https://github.com/monobilisim/keycloak-theme-toggle */\n`;
+const banner = `/* keycloak-theme-toggle v${version} | GPL-3.0 | https://github.com/monobilisim/keycloak-theme-toggle */\n`;
 const iife = `${banner}(() => {\n"use strict";\n${stripExports(coreSource).trimEnd()}\n\nmountThemeToggle(globalThis);\n})();\n`;
 
 const outJs = path.join(distDir, "theme-toggle.js");

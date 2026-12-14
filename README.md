@@ -57,4 +57,4 @@ node scripts/build.mjs --version 0.1.0
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+GPL-3.0, see [LICENSE](LICENSE).
