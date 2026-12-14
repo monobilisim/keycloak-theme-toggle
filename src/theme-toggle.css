@@ -1,3 +1,11 @@
+:root[data-kc-color-mode] {
+  color-scheme: light;
+}
+
+:root[data-kc-color-mode].pf-v5-theme-dark {
+  color-scheme: dark;
+}
+
 .kc-theme-toggle {
   display: inline-flex;
   align-items: center;
@@ -36,13 +44,6 @@
   top: 16px;
   inset-inline-end: 16px;
   z-index: 1000;
-}
-
-#kc-locale {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
 }
 
 .kc-theme-toggle--masthead {

@@ -26,6 +26,14 @@ export function isDarkModeSupported(doc) {
   return /\bdark\b/i.test(content);
 }
 
+function getStorage(env) {
+  try {
+    return env?.localStorage ?? null;
+  } catch {
+    return null;
+  }
+}
+
 export function readMode(storage) {
   try {
     const val = storage?.getItem?.(STORAGE_KEY);
@@ -134,7 +142,7 @@ export function mountThemeToggle(env) {
   const Observer = env.MutationObserver;
   const labels = getLabels(doc.documentElement.getAttribute("lang"));
 
-  let mode = readMode(env.localStorage);
+  let mode = readMode(getStorage(env));
   let applying = false;
   let mounting = false;
   let button = null;
@@ -156,7 +164,7 @@ export function mountThemeToggle(env) {
   const setMode = (next) => {
     if (!MODES.includes(next)) next = "system";
     mode = next;
-    writeMode(env.localStorage, mode);
+    writeMode(getStorage(env), mode);
     applyClass();
     if (button) updateButton(doc, button, mode, labels);
   };
@@ -176,53 +184,58 @@ export function mountThemeToggle(env) {
     return pageId === "account" || pageId === "admin";
   };
 
+  const removeForeignToggles = () => {
+    for (const el of doc.querySelectorAll("[data-kc-theme-toggle]")) {
+      if (el !== button) el.remove();
+    }
+  };
+
+  const findAlignRight = (section) =>
+    Array.from(section.children).find(
+      (el) => el !== button && el.classList?.contains?.("pf-m-align-right"),
+    ) || null;
+
   const ensureMounted = () => {
     if (destroyed || mounting || !doc.body) return;
     mounting = true;
     try {
-      const existing = doc.querySelectorAll("[data-kc-theme-toggle]");
-      if (existing.length > 1) {
-        for (let i = 1; i < existing.length; i++) existing[i].remove();
-      }
-
       if (isConsolePage()) {
+        if (
+          button &&
+          button.isConnected &&
+          button.parentNode?.classList?.contains?.("pf-v5-c-toolbar__content-section")
+        ) {
+          const alignRight = findAlignRight(button.parentNode);
+          if (alignRight ? button.nextElementSibling === alignRight : button.nextElementSibling === null) {
+            return;
+          }
+        }
+
         const section = doc.querySelector(
           ".pf-v5-c-masthead .pf-v5-c-toolbar__content-section",
         );
         if (!section) return;
-        if (button && button.isConnected && button.parentNode === section) {
-          return;
-        }
-        if (existing.length > 0 && existing[0].parentNode === section) {
-          button = existing[0];
-          return;
-        }
         if (!button) button = createButton();
-        button.classList.remove("kc-theme-toggle--floating", "kc-theme-toggle--locale");
+        removeForeignToggles();
+        button.classList.remove("kc-theme-toggle--floating");
         button.classList.add("kc-theme-toggle--masthead");
-        const alignRight = Array.from(section.children).find((el) =>
-          el.classList?.contains?.("pf-m-align-right"),
-        );
-        section.insertBefore(button, alignRight || section.children[0] || null);
+        const alignRight = findAlignRight(section);
+        if (alignRight) {
+          section.insertBefore(button, alignRight);
+        } else {
+          section.appendChild(button);
+        }
         return;
       }
 
-      const locale = doc.querySelector("#kc-locale");
-      const target = locale || doc.body;
-      if (button && button.isConnected && button.parentNode === target) {
+      if (button && button.isConnected && button.parentNode === doc.body) {
         return;
       }
       if (!button) button = createButton();
+      removeForeignToggles();
       button.classList.remove("kc-theme-toggle--masthead");
-      if (locale) {
-        button.classList.remove("kc-theme-toggle--floating");
-        button.classList.add("kc-theme-toggle--locale");
-        locale.appendChild(button);
-      } else {
-        button.classList.remove("kc-theme-toggle--locale");
-        button.classList.add("kc-theme-toggle--floating");
-        doc.body.appendChild(button);
-      }
+      button.classList.add("kc-theme-toggle--floating");
+      doc.body.appendChild(button);
     } finally {
       mounting = false;
     }

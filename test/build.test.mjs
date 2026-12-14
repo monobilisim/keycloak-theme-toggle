@@ -21,6 +21,10 @@ test("build script outputs IIFE JS, CSS, and valid drop-in Keycloak theme JAR", 
   assert.equal(fs.existsSync(cssPath), true);
   assert.equal(fs.existsSync(jarPath), true);
 
+  const cssCode = fs.readFileSync(cssPath, "utf8");
+  assert.match(cssCode, /:root\[data-kc-color-mode\]\s*\{[^}]*color-scheme:\s*light;/);
+  assert.match(cssCode, /:root\[data-kc-color-mode\]\.pf-v5-theme-dark\s*\{[^}]*color-scheme:\s*dark;/);
+
   const jsCode = fs.readFileSync(jsPath, "utf8");
   assert.doesNotMatch(jsCode, /^\s*(export|import)\s+/m);
   assert.doesNotThrow(() => new vm.Script(jsCode, { filename: "theme-toggle.js" }));

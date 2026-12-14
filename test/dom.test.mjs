@@ -74,6 +74,11 @@ class FakeElement {
     this.classList.set = new Set(String(val).split(/\s+/).filter(Boolean));
     this.ownerDocument._notifyObservers(this, "attributes", "class");
   }
+  get nextElementSibling() {
+    if (!this.parentNode) return null;
+    const idx = this.parentNode.children.indexOf(this);
+    return idx >= 0 ? this.parentNode.children[idx + 1] || null : null;
+  }
   get isConnected() {
     let cur = this;
     while (cur) {
@@ -354,25 +359,71 @@ test("applies dark class immediately during head load and mounts button on DOMCo
   handle.destroy();
 });
 
-test("mounts inside #kc-locale on login when locale selector exists and floats when absent", () => {
-  const withLocale = createFakeEnv({ systemDark: false });
-  const locale = withLocale.document.createElement("div");
-  locale.id = "kc-locale";
-  withLocale.document.body.appendChild(locale);
+test("mounts floating button on login page even when a locale container is present", () => {
+  const env = createFakeEnv({ systemDark: false });
+  const header = env.document.createElement("div");
+  header.className = "pf-v5-c-login__main-header-utilities";
+  env.document.body.appendChild(header);
 
-  const h1 = mountThemeToggle(withLocale);
-  const b1 = locale.querySelector("[data-kc-theme-toggle]");
-  assert.ok(b1);
-  assert.equal(b1.classList.contains("kc-theme-toggle--floating"), false);
-  h1.destroy();
+  const handle = mountThemeToggle(env);
+  const btn = env.document.querySelector("[data-kc-theme-toggle]");
+  assert.ok(btn);
+  assert.equal(btn.parentNode, env.document.body);
+  assert.equal(btn.classList.contains("kc-theme-toggle--floating"), true);
+  handle.destroy();
+});
 
-  const noLocale = createFakeEnv({ systemDark: false });
-  const h2 = mountThemeToggle(noLocale);
-  const b2 = noLocale.document.querySelector("[data-kc-theme-toggle]");
-  assert.ok(b2);
-  assert.equal(b2.parentNode, noLocale.document.body);
-  assert.equal(b2.classList.contains("kc-theme-toggle--floating"), true);
-  h2.destroy();
+test("repositions masthead toggle before .pf-m-align-right when it mounts asynchronously after toolbar", () => {
+  const env = createFakeEnv({ pageId: "account", systemDark: false });
+  const handle = mountThemeToggle(env);
+
+  const masthead = env.document.createElement("header");
+  masthead.className = "pf-v5-c-masthead";
+  const section = env.document.createElement("div");
+  section.className = "pf-v5-c-toolbar__content-section";
+  const leftGroup = env.document.createElement("div");
+  leftGroup.className = "pf-v5-c-toolbar__group";
+  section.appendChild(leftGroup);
+  masthead.appendChild(section);
+  env.document.body.appendChild(masthead);
+
+  const btn = env.document.querySelector("[data-kc-theme-toggle]");
+  assert.ok(btn);
+  assert.equal(section.children[section.children.length - 1], btn);
+
+  const userMenu = env.document.createElement("div");
+  userMenu.className = "pf-v5-c-toolbar__item pf-m-align-right";
+  section.appendChild(userMenu);
+
+  assert.equal(btn.nextElementSibling, userMenu);
+  assert.equal(env.document.querySelectorAll("[data-kc-theme-toggle]").length, 1);
+  handle.destroy();
+});
+
+test("survives throwing env.localStorage getter and cycles modes in memory", () => {
+  const env = createFakeEnv({ systemDark: false });
+  Object.defineProperty(env, "localStorage", {
+    get() {
+      throw new DOMException("blocked", "SecurityError");
+    },
+  });
+
+  const handle = mountThemeToggle(env);
+  const btn = env.document.querySelector("[data-kc-theme-toggle]");
+  assert.ok(btn);
+  assert.equal(handle.getMode(), "system");
+
+  btn.click();
+  assert.equal(handle.getMode(), "light");
+  assert.equal(env.document.documentElement.classList.contains(DARK_CLASS), false);
+
+  btn.click();
+  assert.equal(handle.getMode(), "dark");
+  assert.equal(env.document.documentElement.classList.contains(DARK_CLASS), true);
+
+  btn.click();
+  assert.equal(handle.getMode(), "system");
+  handle.destroy();
 });
 
 test("mounts once into Account/Admin masthead when React renders asynchronously and survives rerender", () => {
