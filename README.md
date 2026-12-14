@@ -2,6 +2,8 @@
 
 Zero-dependency System / Light / Dark mode switcher for Keycloak 26 themes (Login `keycloak.v2`, Account `keycloak.v3`, Admin `keycloak.v2`). Works purely via `theme.properties` `scripts=` and `styles=` without overriding any `.ftl` template.
 
+![Keycloak 26 login page with dark mode toggle](docs/screenshots/login-dark.png)
+
 ## For LLMs
 
 ```text
