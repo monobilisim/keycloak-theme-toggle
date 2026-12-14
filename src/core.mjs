@@ -200,7 +200,10 @@ export function mountThemeToggle(env) {
         if (!button) button = createButton();
         button.classList.remove("kc-theme-toggle--floating", "kc-theme-toggle--locale");
         button.classList.add("kc-theme-toggle--masthead");
-        section.insertBefore(button, section.children[0] || null);
+        const alignRight = Array.from(section.children).find((el) =>
+          el.classList?.contains?.("pf-m-align-right"),
+        );
+        section.insertBefore(button, alignRight || section.children[0] || null);
         return;
       }
 

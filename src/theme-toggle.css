@@ -46,8 +46,13 @@
 }
 
 .kc-theme-toggle--masthead {
-  margin-inline-end: 8px;
+  margin-inline-start: auto;
+  margin-inline-end: 12px;
   align-self: center;
+}
+
+.pf-v5-c-masthead .pf-v5-c-toolbar__content-section > .kc-theme-toggle--masthead + .pf-m-align-right {
+  margin-inline-start: 0;
 }
 
 @media (max-width: 767px) {

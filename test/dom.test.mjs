@@ -385,19 +385,22 @@ test("mounts once into Account/Admin masthead when React renders asynchronously 
     masthead.className = "pf-v5-c-masthead";
     const section = env.document.createElement("div");
     section.className = "pf-v5-c-toolbar__content-section";
+    const leftGroup = env.document.createElement("div");
+    leftGroup.className = "pf-v5-c-toolbar__group";
     const userMenu = env.document.createElement("div");
-    userMenu.className = "pf-v5-c-toolbar__item";
+    userMenu.className = "pf-v5-c-toolbar__item pf-m-align-right";
+    section.appendChild(leftGroup);
     section.appendChild(userMenu);
     masthead.appendChild(section);
     env.document.body.appendChild(masthead);
-    return { masthead, section, userMenu };
+    return { masthead, section, leftGroup, userMenu };
   };
 
   const first = mountMasthead();
   const toggles1 = env.document.querySelectorAll("[data-kc-theme-toggle]");
   assert.equal(toggles1.length, 1);
   assert.equal(toggles1[0].classList.contains("kc-theme-toggle--masthead"), true);
-  assert.equal(first.section.children[0].querySelector("[data-kc-theme-toggle]") || first.section.children[0], toggles1[0]);
+  assert.equal(first.section.children.indexOf(toggles1[0]), first.section.children.indexOf(first.userMenu) - 1);
 
   first.masthead.remove();
   mountMasthead();
